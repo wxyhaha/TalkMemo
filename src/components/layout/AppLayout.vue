@@ -1,19 +1,16 @@
-<script setup lang="ts">
-import { useConfigStore } from '@/stores/config'
-import AppHeader from './AppHeader.vue'
-import AppSidebar from './AppSidebar.vue'
+﻿<script setup lang="ts">
+import { useConfigStore } from "@/stores/config"
+import AppHeader from "./AppHeader.vue"
+import AppSidebar from "./AppSidebar.vue"
 
 const configStore = useConfigStore()
 </script>
 
 <template>
   <div class="app-layout">
-    <!-- 侧边栏 -->
     <transition name="slide-right">
       <AppSidebar v-show="!configStore.config.sidebarCollapsed" />
     </transition>
-
-    <!-- 主区域 -->
     <div class="app-main">
       <AppHeader />
       <main class="app-content">
@@ -24,8 +21,8 @@ const configStore = useConfigStore()
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/variables' as *;
-@use '@/styles/mixins' as *;
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
 
 .app-layout {
   @include flex-row;
@@ -44,5 +41,6 @@ const configStore = useConfigStore()
   flex: 1;
   overflow-y: auto;
   @include scrollbar-thin;
+  background-color: $bg-color-page;
 }
 </style>

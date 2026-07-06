@@ -1,10 +1,11 @@
-<script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useProviderStore } from '@/stores/provider'
-import type { ProviderConfig, ProviderType } from '@/types'
-import { getRegisteredTypes } from '@/api'
-import { generateId } from '@/utils/id'
-import { ElMessage } from 'element-plus'
+﻿<script setup lang="ts">
+import { ref, computed } from "vue"
+import { useProviderStore } from "@/stores/provider"
+import type { ProviderConfig, ProviderType } from "@/types"
+import { getRegisteredTypes } from "@/api"
+import { generateId } from "@/utils/id"
+import { ElMessage } from "element-plus"
+import { Plus, Edit, Delete } from "@element-plus/icons-vue"
 
 const providerStore = useProviderStore()
 
@@ -12,27 +13,27 @@ const showAddDialog = ref(false)
 const editingId = ref<string | null>(null)
 
 const form = ref({
-  type: 'deepseek' as ProviderType,
-  name: '',
-  apiKey: '',
-  baseUrl: '',
+  type: "deepseek" as ProviderType,
+  name: "",
+  apiKey: "",
+  baseUrl: "",
 })
 
 const availableTypes = computed(() => getRegisteredTypes())
 
 const defaultConfigs: Record<ProviderType, { name: string; baseUrl: string }> = {
-  deepseek: { name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1' },
-  xiaomimimo: { name: 'Xiaomimimo', baseUrl: 'https://api.xiaomi.com/mimo/v1' },
-  openai: { name: 'OpenAI', baseUrl: 'https://api.openai.com/v1' },
-  custom: { name: '自定义', baseUrl: '' },
+  deepseek: { name: "DeepSeek", baseUrl: "https://api.deepseek.com/v1" },
+  xiaomimimo: { name: "Xiaomimimo", baseUrl: "https://api.xiaomi.com/mimo/v1" },
+  openai: { name: "OpenAI", baseUrl: "https://api.openai.com/v1" },
+  custom: { name: "自定义", baseUrl: "" },
 }
 
 function openAddDialog() {
   editingId.value = null
   form.value = {
-    type: 'deepseek',
+    type: "deepseek",
     name: defaultConfigs.deepseek.name,
-    apiKey: '',
+    apiKey: "",
     baseUrl: defaultConfigs.deepseek.baseUrl,
   }
   showAddDialog.value = true
@@ -57,10 +58,9 @@ function onTypeChange(type: ProviderType) {
 
 async function handleSave() {
   if (!form.value.apiKey.trim()) {
-    ElMessage.warning('请输入 API Key')
+    ElMessage.warning("请输入 API Key")
     return
   }
-
   if (editingId.value) {
     await providerStore.updateProvider(editingId.value, {
       type: form.value.type,
@@ -68,7 +68,7 @@ async function handleSave() {
       apiKey: form.value.apiKey,
       baseUrl: form.value.baseUrl,
     })
-    ElMessage.success('更新成功')
+    ElMessage.success("更新成功")
   } else {
     const id = generateId()
     await providerStore.addProvider({
@@ -82,15 +82,14 @@ async function handleSave() {
     if (providerStore.providers.length === 1) {
       providerStore.setActiveProvider(id)
     }
-    ElMessage.success('添加成功')
+    ElMessage.success("添加成功")
   }
-
   showAddDialog.value = false
 }
 
 async function handleDelete(id: string) {
   await providerStore.removeProvider(id)
-  ElMessage.success('已删除')
+  ElMessage.success("已删除")
 }
 
 async function toggleEnabled(provider: ProviderConfig) {
@@ -98,21 +97,23 @@ async function toggleEnabled(provider: ProviderConfig) {
 }
 
 function maskApiKey(key: string): string {
-  if (key.length <= 8) return '****'
-  return key.slice(0, 4) + '****' + key.slice(-4)
+  if (key.length <= 8) return "****"
+  return key.slice(0, 4) + "****" + key.slice(-4)
 }
 </script>
 
 <template>
   <div class="provider-manager">
-    <!-- Provider 列表 -->
     <div v-if="providerStore.providers.length === 0" class="empty-state">
-      <el-empty description="暂无已配置的 Provider">
-        <el-button type="primary" @click="openAddDialog">添加 Provider</el-button>
+      <el-empty :image-size="80" description="暂无已配置的 Provider">
+        <el-button type="primary" @click="openAddDialog">
+          <el-icon><Plus /></el-icon>
+          添加 Provider
+        </el-button>
       </el-empty>
     </div>
 
-    <div v-else>
+    <div v-else class="provider-list">
       <div
         v-for="provider in providerStore.providers"
         :key="provider.id"
@@ -121,37 +122,57 @@ function maskApiKey(key: string): string {
         <div class="provider-info">
           <div class="provider-header">
             <span class="provider-name">{{ provider.name }}</span>
-            <el-tag size="small">{{ provider.type }}</el-tag>
-            <el-tag :type="provider.enabled ? 'success' : 'info'" size="small">
-              {{ provider.enabled ? '已启用' : '已禁用' }}
+            <el-tag size="small" effect="plain" round>{{ provider.type }}</el-tag>
+            <el-tag
+              :type="provider.enabled ? 'success' : 'info'"
+              effect="plain"
+              size="small"
+              round
+            >
+              {{ provider.enabled ? "已启用" : "已禁用" }}
             </el-tag>
           </div>
           <div class="provider-detail">
             <span>API: {{ provider.baseUrl }}</span>
+            <span class="detail-sep">|</span>
             <span>Key: {{ maskApiKey(provider.apiKey) }}</span>
           </div>
         </div>
         <div class="provider-actions">
-          <el-switch v-model="provider.enabled" @change="toggleEnabled(provider)" />
-          <el-button type="primary" @click="openEditDialog(provider)">编辑</el-button>
+          <el-switch
+            :model-value="provider.enabled"
+            @change="toggleEnabled(provider)"
+          />
+          <el-button
+            circle
+            :icon="Edit"
+            size="small"
+            @click="openEditDialog(provider)"
+          />
           <el-popconfirm title="确定删除?" @confirm="handleDelete(provider.id)">
             <template #reference>
-              <el-button type="danger">删除</el-button>
+              <el-button
+                circle
+                :icon="Delete"
+                size="small"
+                type="danger"
+              />
             </template>
           </el-popconfirm>
         </div>
       </div>
 
-      <el-button type="primary" class="add-btn" @click="openAddDialog">
-        + 添加 Provider
+      <el-button type="primary" class="add-btn" @click="openAddDialog" round>
+        <el-icon><Plus /></el-icon>
+        添加 Provider
       </el-button>
     </div>
 
-    <!-- 添加/编辑对话框 -->
     <el-dialog
       v-model="showAddDialog"
       :title="editingId ? '编辑 Provider' : '添加 Provider'"
       width="480px"
+      :close-on-click-modal="false"
     >
       <el-form :model="form" label-width="80px">
         <el-form-item label="类型">
@@ -178,25 +199,42 @@ function maskApiKey(key: string): string {
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/variables' as *;
-@use '@/styles/mixins' as *;
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
 
 .provider-manager {
   @include flex-column;
   gap: $spacing-md;
 }
 
+.empty-state {
+  padding: $spacing-xl 0;
+}
+
+.provider-list {
+  @include flex-column;
+  gap: $spacing-sm;
+}
+
 .provider-item {
-  @include flex-between;
-  padding: $spacing-md;
-  border: 1px solid $border-color-lighter;
-  border-radius: $border-radius-base;
-  margin-bottom: $spacing-sm;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md;
+  border: 1px solid $border-color-base;
+  border-radius: $border-radius-base;
+  transition: all 0.2s ease;
+  gap: $spacing-md;
+
+  &:hover {
+    border-color: $color-primary-light;
+    box-shadow: $shadow-sm;
+  }
 }
 
 .provider-info {
   flex: 1;
+  min-width: 0;
 }
 
 .provider-header {
@@ -209,27 +247,32 @@ function maskApiKey(key: string): string {
 .provider-name {
   font-weight: 600;
   font-size: 15px;
+  color: $text-color-primary;
 }
 
 .provider-detail {
   font-size: 13px;
   color: $text-color-secondary;
   display: flex;
-  gap: $spacing-md;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.detail-sep {
+  color: $border-color-base;
 }
 
 .provider-actions {
   display: flex;
   align-items: center;
   gap: $spacing-sm;
+  flex-shrink: 0;
 }
 
 .add-btn {
   width: 100%;
-  margin-top: $spacing-sm;
-}
-
-.empty-state {
-  padding: $spacing-xl;
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
 }
 </style>

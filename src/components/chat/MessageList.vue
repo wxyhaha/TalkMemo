@@ -1,50 +1,44 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import type { Message } from '@/types'
-import ChatMessage from './ChatMessage.vue'
-import StreamingMessage from './StreamingMessage.vue'
+﻿<script setup lang="ts">
+import { computed } from "vue"
+import type { Message } from "@/types"
+import ChatMessage from "./ChatMessage.vue"
+import StreamingMessage from "./StreamingMessage.vue"
+import { ChatLineSquare } from "@element-plus/icons-vue"
 
 const props = defineProps<{
-  /** 消息列表 */
   messages: Message[]
-  /** 是否正在流式响应 */
   isStreaming: boolean
-  /** 流式内容 */
   streamingContent: string
-  /** 流式推理内容 */
-  streamingReasoning?: string
+  streamingReasoning: string
 }>()
 
-const emit = defineEmits<{
-  retry: []
+defineEmits<{
   scroll: [event: Event]
+  retry: []
 }>()
 
-const lastMessage = computed(() => {
-  const msgs = props.messages
-  return msgs.length > 0 ? msgs[msgs.length - 1] : null
-})
+const hasMessages = computed(() => props.messages.length > 0)
 </script>
 
 <template>
   <div class="message-list" @scroll="$emit('scroll', $event)">
-    <!-- 空状态 -->
-    <div v-if="messages.length === 0 && !isStreaming" class="empty-state">
-      <el-icon :size="48" color="#dcdfe6"><ChatDotRound /></el-icon>
-      <p>开始对话吧</p>
+    <div v-if="!hasMessages" class="empty-state">
+      <div class="empty-icon">
+        <ChatLineSquare />
+      </div>
+      <h3>欢迎使用 TalkMemo</h3>
+      <p>输入消息开始对话</p>
     </div>
 
-    <!-- 消息列表 -->
-    <div class="messages-container">
+    <div v-else class="messages-container">
       <ChatMessage
-        v-for="msg in messages"
+        v-for="(msg, index) in messages"
         :key="msg.id"
         :message="msg"
-        :is-last="msg.id === lastMessage?.id && msg.status === 'error'"
-        @retry="emit('retry')"
+        :is-last="index === messages.length - 1"
+        @retry="$emit('retry')"
       />
 
-      <!-- 流式消息 -->
       <StreamingMessage
         v-if="isStreaming"
         :content="streamingContent"
@@ -55,27 +49,49 @@ const lastMessage = computed(() => {
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/variables' as *;
-@use '@/styles/mixins' as *;
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
 
 .message-list {
   flex: 1;
   overflow-y: auto;
   @include scrollbar-thin;
-}
-
-.messages-container {
-  max-width: 800px;
-  margin: 0 auto;
   padding: $spacing-md 0;
 }
 
 .empty-state {
+  @include flex-center;
   @include flex-column;
+  height: 100%;
+  gap: $spacing-sm;
+  color: $text-color-secondary;
+}
+
+.empty-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  color: $text-color-placeholder;
-  gap: $spacing-md;
+  border-radius: 12px;
+  background: $color-primary-bg;
+  color: $color-primary;
+  font-size: 24px;
+  margin-bottom: $spacing-sm;
+}
+
+.empty-state h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: $text-color-primary;
+}
+
+.empty-state p {
+  font-size: 14px;
+  color: $text-color-secondary;
+}
+
+.messages-container {
+  @include flex-column;
 }
 </style>

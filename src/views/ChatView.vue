@@ -1,8 +1,8 @@
-<script setup lang="ts">
-import { ref, watch } from 'vue'
-import { useChatStore } from '@/stores/chat'
-import { useChat } from '@/composables/useChat'
-import { MessageList, ChatInput } from '@/components/chat'
+﻿<script setup lang="ts">
+import { ref, watch } from "vue"
+import { useChatStore } from "@/stores/chat"
+import { useChat } from "@/composables/useChat"
+import { MessageList, ChatInput } from "@/components/chat"
 
 const props = defineProps<{
   sessionId?: string
@@ -43,7 +43,6 @@ watch(
       @scroll="onScroll"
       @retry="retry"
     />
-
     <ChatInput
       :disabled="isLoading"
       @send="send"
@@ -53,11 +52,12 @@ watch(
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/variables' as *;
-@use '@/styles/mixins' as *;
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
 
 .chat-view {
   @include flex-column;
   height: 100%;
+  background-color: $bg-color-page;
 }
 </style>
