@@ -10,6 +10,7 @@ export type StorageKey =
   | 'chat-messages'
   | 'plugins'
   | 'memory'
+  | 'documents'
 
 /** 存储适配器接口 - 抽象存储层，支持不同平台 */
 export interface IStorageAdapter {

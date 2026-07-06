@@ -71,7 +71,7 @@ export function useChat(listEl: Ref<HTMLElement | null>) {
 
   // ---- 发送消息 ----
 
-  async function send(content: string): Promise<void> {
+  async function send(content: string, docContext?: string): Promise<void> {
     const session = sessionStore.activeSession
     const provider = providerStore.activeProviderInstance
 
@@ -85,6 +85,7 @@ export function useChat(listEl: Ref<HTMLElement | null>) {
       provider.id,
       providerStore.activeModelId,
       session.id,
+      docContext,
     )
   }
 

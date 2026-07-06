@@ -66,6 +66,7 @@ export const useChatStore = defineStore('chat', () => {
     providerId: string,
     modelId: string,
     sessionId: string,
+    docContext?: string,
   ): Promise<void> {
     error.value = null
 
@@ -82,12 +83,22 @@ export const useChatStore = defineStore('chat', () => {
     await saveMessages(sessionId)
 
     // 构建发送给 Provider 的消息列表
-    const messageParams: MessageParam[] = messages.value
+    // Build message params, optionally prepend doc context
+    const messageParams: MessageParam[] = []
+    if (docContext) {
+      messageParams.push({
+        role: 'system',
+        content: '以下是用户提供的参考文档内容，请根据这些内容回答用户问题：\n\n' + docContext,
+      })
+    }
+    messages.value
       .filter((m) => m.status === 'sent')
-      .map((m) => ({
-        role: m.role,
-        content: m.content,
-      }))
+      .forEach((m) => {
+        messageParams.push({
+          role: m.role,
+          content: m.content,
+        })
+      })
 
     // 流式请求
     const requestId = ++currentRequestId
@@ -170,6 +181,7 @@ export const useChatStore = defineStore('chat', () => {
     providerId: string,
     modelId: string,
     sessionId: string,
+    docContext?: string,
   ): Promise<void> {
     // 找到最后一条错误消息并移除
     const lastErrorIndex = messages.value.findLastIndex((m) => m.status === 'error')

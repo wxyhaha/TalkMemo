@@ -1,14 +1,16 @@
 ﻿<script setup lang="ts">
 import { ref, computed, nextTick, onMounted } from "vue"
-import { ChatLineSquare, Promotion } from "@element-plus/icons-vue"
+import { ChatLineSquare, Promotion, FolderOpened } from "@element-plus/icons-vue"
 
 const props = defineProps<{
   disabled?: boolean
 }>()
 
+const fileInputRef = ref<HTMLInputElement | null>(null)
 const emit = defineEmits<{
   send: [content: string]
   stop: []
+  upload: [file: File]
 }>()
 
 const input = ref("")
@@ -32,15 +34,31 @@ function handleSend() {
   nextTick(adjustHeight)
 }
 
+function triggerUpload() {
+  fileInputRef.value?.click()
+}
+
+function handleFileChange(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (file) {
+    emit("upload", file)
+  }
+  target.value = ""
+}
+
 function handleStop() {
   emit("stop")
 }
 
 function adjustHeight() {
-  const el = textareaRef.value
+  const el = (textareaRef.value as any)
   if (!el) return
-  el.style.height = "auto"
-  el.style.height = Math.min(el.scrollHeight, 150) + "px"
+  // el-input is a component, access the native textarea
+  const nativeEl: HTMLTextAreaElement | null = el.textarea ?? el.$el?.querySelector("textarea")
+  if (!nativeEl) return
+  nativeEl.style.height = "auto"
+  nativeEl.style.height = Math.min(nativeEl.scrollHeight, 150) + "px"
 }
 
 onMounted(() => {
@@ -73,17 +91,27 @@ onMounted(() => {
           >
             ■ 停止
           </el-button>
-          <el-button
-            v-else
-            type="primary"
-            :disabled="!canSend"
-            class="action-send"
-            @click="handleSend"
-            round
-          >
-            <el-icon><Promotion /></el-icon>
-            <span>发送</span>
-          </el-button>
+          <template v-else>
+            <el-button
+              type="default"
+              class="action-upload"
+              @click="triggerUpload"
+              :disabled="disabled"
+              round
+            >
+              <el-icon><FolderOpened /></el-icon>
+            </el-button>
+            <el-button
+              type="primary"
+              :disabled="!canSend"
+              class="action-send"
+              @click="handleSend"
+              round
+            >
+              <el-icon><Promotion /></el-icon>
+              <span>发送</span>
+            </el-button>
+          </template>
         </div>
       </div>
       <div class="input-hint">
@@ -91,6 +119,7 @@ onMounted(() => {
         <span class="hint-sep">·</span>
         <span>Shift+Enter 换行</span>
       </div>
+      <input ref="fileInputRef" type="file" accept=".txt,.md,.pdf" style="display:none" @change="handleFileChange" />
     </div>
   </div>
 </template>
@@ -154,6 +183,16 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.action-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $text-color-secondary;
+  &:hover {
+    color: $color-primary;
+  }
 }
 
 .input-hint {

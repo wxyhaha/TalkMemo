@@ -60,4 +60,22 @@ export interface StreamChunk {
 }
 
 /** 聊天状态 */
+export interface UploadedDoc {
+  id: string
+  sessionId: string
+  name: string
+  type: "txt" | "pdf" | "md"
+  content: string
+  /** size in bytes */
+  size: number
+  addedAt: number
+}
+
+export interface SendContext {
+  /** selected doc IDs to include as context */
+  docIds?: string[]
+  /** custom system prompt */
+  systemPrompt?: string
+}
+
 export type ChatStatus = 'idle' | 'streaming' | 'error'
